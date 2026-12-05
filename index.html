@@ -226,6 +226,13 @@ details summary { padding: 12px 0; font-weight: 700; cursor: pointer; }
   <p class="foot" id="foot"></p>
 </main>
 <noscript><p style="padding:16px">This scanner needs JavaScript. See the <a href="list.html">full eligible items list</a> instead.</p></noscript>
+<script>
+// Show script failures on screen (old browsers otherwise just do nothing).
+window.addEventListener('error', function (e) {
+  var el = document.getElementById('status');
+  if (el && e && e.message) { el.textContent = 'Something went wrong on this browser: ' + e.message + '. You can still browse the list below.'; el.className = 'status err'; }
+});
+</script>
 <script src="app.js"></script>
 </body>
 </html>

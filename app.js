@@ -315,12 +315,13 @@ function drawFrame() {
    otherwise runs Tesseract in the browser - no server needed. */
 let ocrMode = null; // null = unknown, 'server' or 'local'
 let tessLoading = null;
-const ART_RE = /(?<!\d)(\d{3})\s?[.,·:'\-\s]\s?(\d{3})\s?[.,·:'\-\s]\s?(\d{2})(?!\d)/g;
-const BARE_RE = /(?<![\d.,])(\d{8})(?![\d.,])/g;
+// No regex lookbehind here: Safari before iOS 16.4 can't parse it.
+const ART_RE = /(^|[^\d])(\d{3})\s?[.,·:'\-\s]\s?(\d{3})\s?[.,·:'\-\s]\s?(\d{2})(?!\d)/g;
+const BARE_RE = /(^|[^\d.,])(\d{8})(?![\d.,])/g;
 function candidatesFromText(text) {
   const out = [];
-  for (const m of text.matchAll(ART_RE)) { const c = m[1] + m[2] + m[3]; if (!out.includes(c)) out.push(c); }
-  for (const m of text.matchAll(BARE_RE)) if (!out.includes(m[1])) out.push(m[1]);
+  for (const m of text.matchAll(ART_RE)) { const c = m[2] + m[3] + m[4]; if (!out.includes(c)) out.push(c); }
+  for (const m of text.matchAll(BARE_RE)) if (!out.includes(m[2])) out.push(m[2]);
   return out;
 }
 function loadScript(src) {
@@ -331,7 +332,7 @@ function loadScript(src) {
   });
 }
 function getTesseract() {
-  tessLoading ??= (async () => {
+  if (!tessLoading) tessLoading = (async () => {
     setStatus('Loading the text reader (first scan only)…');
     if (!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
     const w = await Tesseract.createWorker('eng', 1);
