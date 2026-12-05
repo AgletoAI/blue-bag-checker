@@ -1,6 +1,6 @@
 # Blue Bag Checker
 
-> Free, unofficial, open-source web app for the IKEA UK Family "Fill your FRAKTA bag" (Blue Bag) offer on 5-6 December 2026: 50% off eligible items that fit in a large FRAKTA bag (55 x 37 x 35 cm, original packaging), on up to GBP 50 of eligible items (max GBP 25 off). Scan a price tag, or enter an article number or product name, to check eligibility. Also plans how to pack the bag to get close to GBP 50.
+> Free, unofficial, open-source web app for the IKEA UK Family "Fill your FRAKTA bag" (Blue Bag) offer on 5-6 December 2026: 50% off eligible items that fit in a large FRAKTA bag (55 x 37 x 35 cm, original packaging), on up to GBP 50 of eligible items (max GBP 25 off). Scan a price tag, or enter an article number or product name, to check eligibility. Also tracks the GBP 50 cap and suggests which items to keep to get closest to it.
 
 - App (works on any phone browser): https://agletoai.github.io/blue-bag-checker/
 - Full eligible items list (HTML): https://agletoai.github.io/blue-bag-checker/list.html

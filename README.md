@@ -16,13 +16,10 @@ keep it like an app. No account, no install, no ads.
   (`123.456.78`), and shows **YES / NO**, with the product photo, price and half price.
 - **Type instead.** Enter an article number or search by product name.
 - **Explains why.** For example, “Eligible area: Candleholders (1631)” or “Individually listed”.
-- **Size hint.** Compares the product size with the bag (55 × 37 × 35 cm).
+- **Size.** Shows the product size, so you can judge whether it fits the bag (55 × 37 × 35 cm).
 - **Bag tally.** Tracks your total against the £50 cap (maximum £25 off).
-- **Packing planner.** Works out how to fit your items into the 55 × 37 cm bag floor, with
-  an adjustable allowance for sticking out above the rim. Shows top and front views and the
-  order to pack in. Each scanned item shows whether it still fits with what you've got.
-- **Closest to £50.** If you're over £50 or something won't fit, it suggests the combination
-  that fits and gets closest to £50.
+- **Closest to £50.** If you go over £50, it suggests which items to keep to get closest to
+  £50, so you only pay discounted prices.
 - **Browse the list.** All 106 eligible product areas and 297 individually listed products, also
   as a [plain web page](https://agletoai.github.io/blue-bag-checker/list.html).
 

@@ -74,36 +74,25 @@ function verdict(p) {
   return { v: 'maybe', why: "IKEA didn't say which product area this is in — ask staff" };
 }
 
-/* ---------- packing ---------- */
-const P = window.BagPack;
-let allow = load('allow', 10); // cm items may stick out above the rim
-const maxH = () => P.BAG.H + allow;
-const dimTxt = (d) => d.map((n) => +(+n).toFixed(1)).join('×');
-function dimsOf(b) {
-  if (b.dims) return { d: b.dims, est: false, upright: /plant/i.test(b.type || '') };
-  const m = b.measure || pcache.get(b.no)?.measure || LIST.items[b.no]?.measure;
-  return P.parseDims(m, b.type);
-}
-function unitsOf(list) { // one unit per physical item (qty expanded)
-  const out = [];
-  list.forEach((b, i) => {
-    const dm = dimsOf(b);
-    for (let k = 0; k < (b.qty || 1); k++) out.push({ ...b, i, k, d: dm?.d, est: dm?.est, upright: dm?.upright, p: Math.round((b.price || 0) * 100) });
+/* ---------- closest to £50 ---------- */
+// Which bag items to keep so the total gets as close to the cap as possible
+// without going over (0/1 subset sum in pence). Free items are always kept.
+function closestToCap(list, capPence = CAP * 100) {
+  const units = [];
+  list.forEach((b, i) => { for (let k = 0; k < (b.qty || 1); k++) units.push({ i, p: Math.round((b.price || 0) * 100) }); });
+  const reach = new Array(capPence + 1).fill(null);
+  reach[0] = { prev: -1, idx: -1 };
+  units.forEach((u, j) => {
+    if (!(u.p > 0)) return;
+    for (let s = capPence; s >= u.p; s--) if (!reach[s] && reach[s - u.p]) reach[s] = { prev: s - u.p, idx: j };
   });
-  return out;
-}
-function bagFitFor(p) {
-  const dm = P.parseDims(p.measure, p.type);
-  if (!dm) return 'Size not listed — add it and set its packed size to check the fit';
-  const inBag = bag.some((b) => b.no === p.no);
-  const units = unitsOf(bag).filter((u) => u.d);
-  if (!inBag) units.push({ ...p, i: -1, d: dm.d, est: dm.est, upright: dm.upright });
-  const r = P.pack(units, maxH(), 20);
-  const est = dm.est ? ' (size estimated)' : '';
-  if (r.unplaced.length) return (bag.length && !inBag ? "Won't fit with what's already in your bag" : "Doesn't fit in the bag") + est;
-  const over = Math.ceil(r.height - P.BAG.H);
-  const withBag = bag.length && !inBag ? ' with your other items' : '';
-  return (over > 0 ? `Fits${withBag}, sticking out ${over} cm` : `Fits in the bag${withBag}`) + est;
+  let best = capPence;
+  while (best > 0 && !reach[best]) best--;
+  const keep = new Map();
+  const add = (i) => keep.set(i, (keep.get(i) || 0) + 1);
+  for (let k = best; k > 0; k = reach[k].prev) add(units[reach[k].idx].i);
+  units.filter((u) => !(u.p > 0)).forEach((u) => add(u.i));
+  return { pence: best, keep };
 }
 
 /* ---------- result card ---------- */
@@ -130,7 +119,7 @@ function showResult(p, source = currentSource) {
     <ul class="facts">
       <li><b>Why</b><span>${esc(why)}</span></li>
       <li><b>Size</b><span>${esc(p.measure || 'Not listed')}</span></li>
-      <li><b>Bag</b><span>${esc(bagFitFor(p))}${v !== 'no' && !inBag && p.price != null ? ` · total would be ${money(total + p.price)} of £${CAP}` : ''}</span></li>
+      ${v !== 'no' && !inBag && p.price != null ? `<li><b>Bag</b><span>Total would be ${money(total + p.price)} of £${CAP}${total + p.price > CAP ? ' (over the cap)' : ''}</span></li>` : ''}
       ${p.url ? `<li><b>Link</b><span><a href="${esc(p.url)}" target="_blank" rel="noopener">Product page</a>${source ? ` · found via ${esc(source)}` : ''}</span></li>` : ''}
     </ul>
     <div class="actions">
@@ -421,15 +410,13 @@ function renderBag() {
         : `<span class="sub" style="grid-column:1/-1;color:var(--muted)">${money(CAP - total)} left before the cap</span>`}
     </div>
     <div class="meter"><i style="width:${Math.min(100, total / CAP * 100)}%"></i></div>
+    ${total > CAP ? comboHtml() : ''}
     ${bag.map((b, i) => `<div class="row">
       ${b.image ? `<img src="${esc(b.image)}" alt="" loading="lazy">` : ''}
-      <div class="t"><div><b>${esc(b.name)}</b> ${esc(b.type || '')}</div><div class="s">${fmtNo(b.no)} · ${money(b.price)}${b.qty > 1 ? ' × ' + b.qty : ''} ${sizeChip(b, i)}</div></div>
+      <div class="t"><div><b>${esc(b.name)}</b> ${esc(b.type || '')}</div><div class="s">${fmtNo(b.no)} · ${money(b.price)}${b.qty > 1 ? ' × ' + b.qty : ''}</div></div>
       <button class="x" type="button" data-q="${i}" aria-label="Add another">+</button>
       <button class="x" type="button" data-i="${i}" aria-label="Remove">−</button></div>`).join('')}
-    <button class="linkbtn" type="button" id="clearBag">Clear bag</button>
-    <div id="pack"></div>`;
-  el.querySelectorAll('[data-s]').forEach((b) => b.onclick = () => editSize(+b.dataset.s));
-  renderPack();
+    <button class="linkbtn" type="button" id="clearBag">Clear bag</button>`;
   el.querySelectorAll('[data-i]').forEach((b) => b.onclick = () => {
     const it = bag[+b.dataset.i]; if (it.qty > 1) it.qty--; else bag.splice(+b.dataset.i, 1);
     store('bag', bag); renderBag(); if (current) showResult(current);
@@ -439,83 +426,12 @@ function renderBag() {
 }
 $('#bagPill').onclick = () => $('#bagH').scrollIntoView({ behavior: 'smooth' });
 
-function sizeChip(b, i) {
-  const dm = dimsOf(b);
-  const cls = !dm ? 'none' : dm.est ? 'est' : '';
-  const txt = !dm ? 'set size' : dimTxt(dm.d) + ' cm' + (dm.est ? ' (est.)' : '');
-  return `<button class="size ${cls}" type="button" data-s="${i}" aria-label="Edit packed size">${txt} ✎</button>`;
-}
-function editSize(i) {
-  const b = bag[i], dm = dimsOf(b);
-  const v = prompt(`Packed size of ${b.name} ${b.type || ''} in cm (length x width x height).\nLeave empty to use the listed size.`, dm ? dm.d.join('x') : '');
-  if (v == null) return;
-  const nums = (v.match(/\d+(?:[.,]\d+)?/g) || []).map((n) => parseFloat(n.replace(',', '.')));
-  if (!v.trim()) delete b.dims;
-  else if (nums.length === 3 && nums.every((n) => n > 0)) b.dims = nums;
-  else { alert('Enter three numbers, e.g. 40x30x10'); return; }
-  store('bag', bag); renderBag(); if (current) showResult(current);
-}
-
-const COLORS = ['#4e79a7', '#f28e2b', '#e15759', '#59a14f', '#b07aa1', '#edc948', '#76b7b2', '#ff9da7', '#9c755f', '#3b8bc2'];
-const colorOf = (u) => COLORS[u.i % COLORS.length];
-function where(u) {
-  const cx = u.x + u.w / 2, cy = u.y + u.d / 2, W = P.BAG.W, D = P.BAG.D;
-  const h = cx < W / 3 ? 'left' : cx > (2 * W) / 3 ? 'right' : '';
-  const d = cy < D / 3 ? 'front' : cy > (2 * D) / 3 ? 'back' : '';
-  return [d, h].filter(Boolean).join('-') || 'middle';
-}
-function packSvgs(res) {
-  const { W, D, H } = P.BAG;
-  const SH = Math.max(H + allow, Math.ceil(res.height)) + 1;
-  const label = (u, x, y) => `<text x="${x}" y="${y}" class="lbl">${u.n}</text>`;
-  const byTop = [...res.placed].sort((a, b) => a.z + a.h - (b.z + b.h)), byDepth = [...res.placed].sort((a, b) => b.y - a.y);
-  const top = byTop.map((u) => `<rect x="${u.x}" y="${D - u.y - u.d}" width="${u.w}" height="${u.d}" fill="${colorOf(u)}" class="box"/>`).join('')
-    + byTop.map((u) => label(u, u.x + u.w / 2, D - u.y - u.d / 2)).join('');
-  const side = byDepth.map((u) => `<rect x="${u.x}" y="${SH - u.z - u.h}" width="${u.w}" height="${u.h}" fill="${colorOf(u)}" class="box"/>`).join('')
-    + byDepth.map((u) => label(u, u.x + u.w / 2, SH - u.z - u.h / 2)).join('');
-  return `<div class="views">
-    <figure><svg viewBox="-1 -1 ${W + 2} ${D + 2}" role="img" aria-label="Top view of the bag"><rect x="0" y="0" width="${W}" height="${D}" class="bagline"/>${top}</svg><figcaption>Top view (front at bottom)</figcaption></figure>
-    <figure><svg viewBox="-1 -1 ${W + 2} ${SH + 1}" role="img" aria-label="Side view of the bag"><rect x="0" y="${SH - H}" width="${W}" height="${H}" class="bagline"/>
-      ${side}<line x1="-1" x2="${W + 1}" y1="${SH - H}" y2="${SH - H}" class="rim"/>${allow ? `<line x1="-1" x2="${W + 1}" y1="${SH - H - allow}" y2="${SH - H - allow}" class="limit"/>` : ''}</svg>
-      <figcaption>Front view (dashed = rim${allow ? ', red = limit' : ''})</figcaption></figure></div>`;
-}
-function renderPack() {
-  const el = $('#pack');
-  if (!el) return;
-  const units = unitsOf(bag), sized = units.filter((u) => u.d), unsized = units.filter((u) => !u.d);
-  const res = P.pack(sized, maxH());
-  const total = units.reduce((s, u) => s + u.p, 0) / 100;
-  const over = Math.ceil(res.height - P.BAG.H);
-  const used = Math.round((res.placed.reduce((s, u) => s + u.w * u.d * u.h, 0) / (P.BAG.W * P.BAG.D * P.BAG.H)) * 100);
-  const [cls, head] = res.unplaced.length ? ['no', `${res.unplaced.length} item${res.unplaced.length > 1 ? 's don’t' : ' doesn’t'} fit`]
-    : over > 0 ? ['maybe', `Everything fits, sticking out ${over} cm`] : ['yes', 'Everything fits inside the bag'];
-  const order = [...res.placed].sort((a, b) => a.z - b.z || b.y - a.y || a.x - b.x);
-  order.forEach((u, n) => { u.n = n + 1; });
-  let combo = '';
-  if (total > CAP || res.unplaced.length) {
-    const fixedP = unsized.reduce((s, u) => s + u.p, 0); // no size: assume they're kept and fit
-    const best = fixedP < CAP * 100 ? P.bestSubset(sized, maxH(), CAP * 100 - fixedP) : null;
-    if (best) {
-      const keep = new Map();
-      [...best.items, ...unsized].forEach((u) => keep.set(u.i, (keep.get(u.i) || 0) + 1));
-      const leave = bag.map((b, i) => ({ b, n: b.qty - (keep.get(i) || 0) })).filter((x) => x.n > 0);
-      const pence = best.pence + fixedP;
-      combo = `<div class="combo"><b>Closest to £${CAP} that fits: ${money(pence / 100)} → save ${money(pence / 200)}</b><br>
-        Leave out: ${leave.map((x) => `${esc(x.b.name)}${x.n > 1 ? ' ×' + x.n : ''} (${money(x.b.price)})`).join(', ') || 'nothing'}${total > CAP && !res.unplaced.length ? ` — or buy them at full price` : ''}</div>`;
-    }
-  }
-  el.innerHTML = `
-    <div class="head ${cls}">${head}</div>
-    <div class="sub">${used}% of the bag used${total < CAP ? ` · ${money(CAP - total)} to go to reach £${CAP}` : ''}</div>
-    ${res.placed.length ? packSvgs(res) : ''}
-    ${order.length ? `<ol>${order.map((u) => `<li><span class="num" style="background:${colorOf(u)}">${u.n}</span><span><b>${esc(u.name)}</b> ${esc(u.type || '')} — footprint ${dimTxt([u.w, u.d])} cm, ${+u.h.toFixed(1)} cm tall · ${u.z > 0.5 ? `stacked ${Math.round(u.z)} cm up` : 'on the floor'}, ${where(u)}${u.est ? ' · <i>estimated size</i>' : ''}</span></li>`).join('')}</ol>` : ''}
-    ${res.unplaced.length ? `<div class="warn">Won't fit: ${res.unplaced.map((u) => esc(u.name) + ' (' + dimTxt(u.d) + ' cm)').join(', ')}</div>` : ''}
-    ${unsized.length ? `<div class="warn">${unsized.length} item${unsized.length > 1 ? 's have' : ' has'} no size, so ${unsized.length > 1 ? "they aren't" : "it isn't"} in the plan. Tap “set size” to add the packed size.</div>` : ''}
-    ${combo}
-    <label class="opts">Allow sticking out above the rim
-      <select id="allowSel">${[0, 5, 10, 15, 20, 30].map((v) => `<option value="${v}" ${v === allow ? 'selected' : ''}>${v} cm</option>`).join('')}</select></label>
-    <div class="sub" style="margin-top:6px">Uses product sizes from IKEA — tap a size to enter the box size if it differs. Staff decide what counts as fitting.</div>`;
-  $('#allowSel').onchange = (e) => { allow = +e.target.value; store('allow', allow); renderPack(); if (current) showResult(current); };
+function comboHtml() {
+  const best = closestToCap(bag);
+  const leave = bag.map((b, i) => ({ b, n: b.qty - (best.keep.get(i) || 0) })).filter((x) => x.n > 0);
+  if (!leave.length) return '';
+  return `<div class="combo"><b>Closest to £${CAP}: ${money(best.pence / 100)}, saving ${money(best.pence / 200)}</b><br>
+    Leave out ${leave.map((x) => `${esc(x.b.name)}${x.n > 1 ? ' ×' + x.n : ''} (${money(x.b.price)}${x.n > 1 ? ' each' : ''})`).join(', ')} to pay only discounted prices, or keep ${leave.length > 1 || leave[0].n > 1 ? 'them' : 'it'} at full price.</div>`;
 }
 
 /* ---------- list browser ---------- */
