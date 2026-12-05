@@ -1,7 +1,6 @@
 'use strict';
 
 const API = 'https://sik.search.blue.cdtapps.com/gb/en/search-result-page?types=PRODUCT';
-const BAG_DIMS = [55, 37, 35];
 const CAP = 50;
 
 const $ = (s) => document.querySelector(s);
@@ -75,23 +74,44 @@ function verdict(p) {
   return { v: 'maybe', why: "IKEA didn't say which product area this is in — ask staff" };
 }
 
-function fit(measure) {
-  if (!measure) return { ok: null, txt: 'No size listed — check it fits in the bag (55×37×35 cm)' };
-  const nums = (measure.match(/\d+(?:\.\d+)?/g) || []).map(Number);
-  const dia = /⌀/.test(measure);
-  if (!nums.length) return { ok: null, txt: measure };
-  const dims = (dia && nums.length === 1 ? [nums[0], nums[0]] : nums).sort((a, b) => b - a);
-  const ok = dims.slice(0, 3).every((d, i) => d <= BAG_DIMS[i]);
-  return ok
-    ? { ok: true, txt: `${measure} — should fit in the bag` }
-    : { ok: false, txt: `${measure} — check the packed size fits 55×37×35 cm` };
+/* ---------- packing ---------- */
+const P = window.BagPack;
+let allow = load('allow', 10); // cm items may stick out above the rim
+const maxH = () => P.BAG.H + allow;
+const dimTxt = (d) => d.map((n) => +(+n).toFixed(1)).join('×');
+function dimsOf(b) {
+  if (b.dims) return { d: b.dims, est: false, upright: /plant/i.test(b.type || '') };
+  const m = b.measure || pcache.get(b.no)?.measure || LIST.items[b.no]?.measure;
+  return P.parseDims(m, b.type);
+}
+function unitsOf(list) { // one unit per physical item (qty expanded)
+  const out = [];
+  list.forEach((b, i) => {
+    const dm = dimsOf(b);
+    for (let k = 0; k < (b.qty || 1); k++) out.push({ ...b, i, k, d: dm?.d, est: dm?.est, upright: dm?.upright, p: Math.round((b.price || 0) * 100) });
+  });
+  return out;
+}
+function bagFitFor(p) {
+  const dm = P.parseDims(p.measure, p.type);
+  if (!dm) return 'Size not listed — add it and set its packed size to check the fit';
+  const inBag = bag.some((b) => b.no === p.no);
+  const units = unitsOf(bag).filter((u) => u.d);
+  if (!inBag) units.push({ ...p, i: -1, d: dm.d, est: dm.est, upright: dm.upright });
+  const r = P.pack(units, maxH(), 20);
+  const est = dm.est ? ' (size estimated)' : '';
+  if (r.unplaced.length) return (bag.length && !inBag ? "Won't fit with what's already in your bag" : "Doesn't fit in the bag") + est;
+  const over = Math.ceil(r.height - P.BAG.H);
+  const withBag = bag.length && !inBag ? ' with your other items' : '';
+  return (over > 0 ? `Fits${withBag}, sticking out ${over} cm` : `Fits in the bag${withBag}`) + est;
 }
 
 /* ---------- result card ---------- */
-function showResult(p, source) {
-  current = p;
+let currentSource = '';
+function showResult(p, source = currentSource) {
+  current = p; currentSource = source;
   const { v, why } = verdict(p);
-  const f = fit(p.measure);
+  const total = bag.reduce((s, b) => s + (b.price || 0) * b.qty, 0);
   const label = { yes: 'YES — on the list', no: 'NO — not on the list', maybe: 'NOT SURE' }[v];
   const ico = { yes: '✓', no: '✕', maybe: '?' }[v];
   const inBag = bag.some((b) => b.no === p.no);
@@ -109,7 +129,8 @@ function showResult(p, source) {
     </div>
     <ul class="facts">
       <li><b>Why</b><span>${esc(why)}</span></li>
-      <li><b>Size</b><span>${esc(f.txt)}</span></li>
+      <li><b>Size</b><span>${esc(p.measure || 'Not listed')}</span></li>
+      <li><b>Bag</b><span>${esc(bagFitFor(p))}${v !== 'no' && !inBag && p.price != null ? ` · total would be ${money(total + p.price)} of £${CAP}` : ''}</span></li>
       ${p.url ? `<li><b>Link</b><span><a href="${esc(p.url)}" target="_blank" rel="noopener">Product page</a>${source ? ` · found via ${esc(source)}` : ''}</span></li>` : ''}
     </ul>
     <div class="actions">
@@ -207,7 +228,7 @@ async function startCamera(scan = true) {
     });
   } catch (e) {
     $('#camStart').hidden = false;
-    $('#camHint').textContent = location.protocol !== 'https:' && location.hostname !== 'localhost'
+    $('#camHint').textContent = !window.isSecureContext
       ? 'Camera needs HTTPS — open the https:// link' : 'Camera blocked: ' + (e.message || e.name) + ' — type the number below instead';
     return;
   }
@@ -384,7 +405,7 @@ document.addEventListener('visibilitychange', () => {
 let bag = load('bag', []);
 function addToBag(p) {
   if (bag.some((b) => b.no === p.no)) return;
-  bag.push({ no: p.no, name: p.name, type: p.type, price: p.price, image: p.image, qty: 1 });
+  bag.push({ no: p.no, name: p.name, type: p.type, price: p.price, image: p.image, measure: p.measure, qty: 1 });
   store('bag', bag); renderBag();
 }
 function renderBag() {
@@ -402,18 +423,100 @@ function renderBag() {
     <div class="meter"><i style="width:${Math.min(100, total / CAP * 100)}%"></i></div>
     ${bag.map((b, i) => `<div class="row">
       ${b.image ? `<img src="${esc(b.image)}" alt="" loading="lazy">` : ''}
-      <div class="t"><div><b>${esc(b.name)}</b> ${esc(b.type || '')}</div><div class="s">${fmtNo(b.no)} · ${money(b.price)}${b.qty > 1 ? ' × ' + b.qty : ''}</div></div>
+      <div class="t"><div><b>${esc(b.name)}</b> ${esc(b.type || '')}</div><div class="s">${fmtNo(b.no)} · ${money(b.price)}${b.qty > 1 ? ' × ' + b.qty : ''} ${sizeChip(b, i)}</div></div>
       <button class="x" type="button" data-q="${i}" aria-label="Add another">+</button>
       <button class="x" type="button" data-i="${i}" aria-label="Remove">−</button></div>`).join('')}
-    <button class="linkbtn" type="button" id="clearBag">Clear bag</button>`;
+    <button class="linkbtn" type="button" id="clearBag">Clear bag</button>
+    <div id="pack"></div>`;
+  el.querySelectorAll('[data-s]').forEach((b) => b.onclick = () => editSize(+b.dataset.s));
+  renderPack();
   el.querySelectorAll('[data-i]').forEach((b) => b.onclick = () => {
     const it = bag[+b.dataset.i]; if (it.qty > 1) it.qty--; else bag.splice(+b.dataset.i, 1);
     store('bag', bag); renderBag(); if (current) showResult(current);
   });
-  el.querySelectorAll('[data-q]').forEach((b) => b.onclick = () => { bag[+b.dataset.q].qty++; store('bag', bag); renderBag(); });
+  el.querySelectorAll('[data-q]').forEach((b) => b.onclick = () => { bag[+b.dataset.q].qty++; store('bag', bag); renderBag(); if (current) showResult(current); });
   $('#clearBag').onclick = () => { if (confirm('Clear the bag?')) { bag = []; store('bag', bag); renderBag(); if (current) showResult(current); } };
 }
 $('#bagPill').onclick = () => $('#bagH').scrollIntoView({ behavior: 'smooth' });
+
+function sizeChip(b, i) {
+  const dm = dimsOf(b);
+  const cls = !dm ? 'none' : dm.est ? 'est' : '';
+  const txt = !dm ? 'set size' : dimTxt(dm.d) + ' cm' + (dm.est ? ' (est.)' : '');
+  return `<button class="size ${cls}" type="button" data-s="${i}" aria-label="Edit packed size">${txt} ✎</button>`;
+}
+function editSize(i) {
+  const b = bag[i], dm = dimsOf(b);
+  const v = prompt(`Packed size of ${b.name} ${b.type || ''} in cm (length x width x height).\nLeave empty to use the listed size.`, dm ? dm.d.join('x') : '');
+  if (v == null) return;
+  const nums = (v.match(/\d+(?:[.,]\d+)?/g) || []).map((n) => parseFloat(n.replace(',', '.')));
+  if (!v.trim()) delete b.dims;
+  else if (nums.length === 3 && nums.every((n) => n > 0)) b.dims = nums;
+  else { alert('Enter three numbers, e.g. 40x30x10'); return; }
+  store('bag', bag); renderBag(); if (current) showResult(current);
+}
+
+const COLORS = ['#4e79a7', '#f28e2b', '#e15759', '#59a14f', '#b07aa1', '#edc948', '#76b7b2', '#ff9da7', '#9c755f', '#3b8bc2'];
+const colorOf = (u) => COLORS[u.i % COLORS.length];
+function where(u) {
+  const cx = u.x + u.w / 2, cy = u.y + u.d / 2, W = P.BAG.W, D = P.BAG.D;
+  const h = cx < W / 3 ? 'left' : cx > (2 * W) / 3 ? 'right' : '';
+  const d = cy < D / 3 ? 'front' : cy > (2 * D) / 3 ? 'back' : '';
+  return [d, h].filter(Boolean).join('-') || 'middle';
+}
+function packSvgs(res) {
+  const { W, D, H } = P.BAG;
+  const SH = Math.max(H + allow, Math.ceil(res.height)) + 1;
+  const label = (u, x, y) => `<text x="${x}" y="${y}" class="lbl">${u.n}</text>`;
+  const byTop = [...res.placed].sort((a, b) => a.z + a.h - (b.z + b.h)), byDepth = [...res.placed].sort((a, b) => b.y - a.y);
+  const top = byTop.map((u) => `<rect x="${u.x}" y="${D - u.y - u.d}" width="${u.w}" height="${u.d}" fill="${colorOf(u)}" class="box"/>`).join('')
+    + byTop.map((u) => label(u, u.x + u.w / 2, D - u.y - u.d / 2)).join('');
+  const side = byDepth.map((u) => `<rect x="${u.x}" y="${SH - u.z - u.h}" width="${u.w}" height="${u.h}" fill="${colorOf(u)}" class="box"/>`).join('')
+    + byDepth.map((u) => label(u, u.x + u.w / 2, SH - u.z - u.h / 2)).join('');
+  return `<div class="views">
+    <figure><svg viewBox="-1 -1 ${W + 2} ${D + 2}" role="img" aria-label="Top view of the bag"><rect x="0" y="0" width="${W}" height="${D}" class="bagline"/>${top}</svg><figcaption>Top view (front at bottom)</figcaption></figure>
+    <figure><svg viewBox="-1 -1 ${W + 2} ${SH + 1}" role="img" aria-label="Side view of the bag"><rect x="0" y="${SH - H}" width="${W}" height="${H}" class="bagline"/>
+      ${side}<line x1="-1" x2="${W + 1}" y1="${SH - H}" y2="${SH - H}" class="rim"/>${allow ? `<line x1="-1" x2="${W + 1}" y1="${SH - H - allow}" y2="${SH - H - allow}" class="limit"/>` : ''}</svg>
+      <figcaption>Front view (dashed = rim${allow ? ', red = limit' : ''})</figcaption></figure></div>`;
+}
+function renderPack() {
+  const el = $('#pack');
+  if (!el) return;
+  const units = unitsOf(bag), sized = units.filter((u) => u.d), unsized = units.filter((u) => !u.d);
+  const res = P.pack(sized, maxH());
+  const total = units.reduce((s, u) => s + u.p, 0) / 100;
+  const over = Math.ceil(res.height - P.BAG.H);
+  const used = Math.round((res.placed.reduce((s, u) => s + u.w * u.d * u.h, 0) / (P.BAG.W * P.BAG.D * P.BAG.H)) * 100);
+  const [cls, head] = res.unplaced.length ? ['no', `${res.unplaced.length} item${res.unplaced.length > 1 ? 's don’t' : ' doesn’t'} fit`]
+    : over > 0 ? ['maybe', `Everything fits, sticking out ${over} cm`] : ['yes', 'Everything fits inside the bag'];
+  const order = [...res.placed].sort((a, b) => a.z - b.z || b.y - a.y || a.x - b.x);
+  order.forEach((u, n) => { u.n = n + 1; });
+  let combo = '';
+  if (total > CAP || res.unplaced.length) {
+    const fixedP = unsized.reduce((s, u) => s + u.p, 0); // no size: assume they're kept and fit
+    const best = fixedP < CAP * 100 ? P.bestSubset(sized, maxH(), CAP * 100 - fixedP) : null;
+    if (best) {
+      const keep = new Map();
+      [...best.items, ...unsized].forEach((u) => keep.set(u.i, (keep.get(u.i) || 0) + 1));
+      const leave = bag.map((b, i) => ({ b, n: b.qty - (keep.get(i) || 0) })).filter((x) => x.n > 0);
+      const pence = best.pence + fixedP;
+      combo = `<div class="combo"><b>Closest to £${CAP} that fits: ${money(pence / 100)} → save ${money(pence / 200)}</b><br>
+        Leave out: ${leave.map((x) => `${esc(x.b.name)}${x.n > 1 ? ' ×' + x.n : ''} (${money(x.b.price)})`).join(', ') || 'nothing'}${total > CAP && !res.unplaced.length ? ` — or buy them at full price` : ''}</div>`;
+    }
+  }
+  el.innerHTML = `
+    <div class="head ${cls}">${head}</div>
+    <div class="sub">${used}% of the bag used${total < CAP ? ` · ${money(CAP - total)} to go to reach £${CAP}` : ''}</div>
+    ${res.placed.length ? packSvgs(res) : ''}
+    ${order.length ? `<ol>${order.map((u) => `<li><span class="num" style="background:${colorOf(u)}">${u.n}</span><span><b>${esc(u.name)}</b> ${esc(u.type || '')} — footprint ${dimTxt([u.w, u.d])} cm, ${+u.h.toFixed(1)} cm tall · ${u.z > 0.5 ? `stacked ${Math.round(u.z)} cm up` : 'on the floor'}, ${where(u)}${u.est ? ' · <i>estimated size</i>' : ''}</span></li>`).join('')}</ol>` : ''}
+    ${res.unplaced.length ? `<div class="warn">Won't fit: ${res.unplaced.map((u) => esc(u.name) + ' (' + dimTxt(u.d) + ' cm)').join(', ')}</div>` : ''}
+    ${unsized.length ? `<div class="warn">${unsized.length} item${unsized.length > 1 ? 's have' : ' has'} no size, so ${unsized.length > 1 ? "they aren't" : "it isn't"} in the plan. Tap “set size” to add the packed size.</div>` : ''}
+    ${combo}
+    <label class="opts">Allow sticking out above the rim
+      <select id="allowSel">${[0, 5, 10, 15, 20, 30].map((v) => `<option value="${v}" ${v === allow ? 'selected' : ''}>${v} cm</option>`).join('')}</select></label>
+    <div class="sub" style="margin-top:6px">Uses product sizes from IKEA — tap a size to enter the box size if it differs. Staff decide what counts as fitting.</div>`;
+  $('#allowSel').onchange = (e) => { allow = +e.target.value; store('allow', allow); renderPack(); if (current) showResult(current); };
+}
 
 /* ---------- list browser ---------- */
 function renderList(filter = '') {
@@ -444,6 +547,7 @@ $('#manual').onsubmit = (e) => { e.preventDefault(); $('#q').blur(); manualQuery
   renderBag();
   try {
     LIST = await (await fetch('list.json')).json();
+    renderBag();
     $('#foot').innerHTML = `<b>Unofficial tool — not affiliated with or endorsed by IKEA.</b> List: IKEA UK Blue Bag offer schedule (${Object.keys(LIST.areas).length} areas, ${Object.keys(LIST.items).length} products) · <a href="${esc(LIST.source)}" target="_blank" rel="noopener">official PDF</a>. 50% off eligible items that fit in a large FRAKTA bag (55×37×35 cm) in original packaging, up to £50 spend (max £25 off). IKEA Family, in-store only, scan the offer QR at a staffed checkout. Staff have the final say on fit. <a href="https://github.com/AgletoAI/blue-bag-checker" target="_blank" rel="noopener">Source code</a>`;
   } catch (e) { setStatus("Couldn't load the eligible list: " + e.message, true); }
   if (!navigator.mediaDevices?.getUserMedia) { $('#camHint').textContent = 'No camera access here — type the article number below'; return; }

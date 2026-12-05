@@ -1,24 +1,40 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a4f9e">
-<meta name="description" content="Unofficial checker for the IKEA UK Blue Bag (FRAKTA) 50% offer: scan a price tag to see if the item is eligible.">
+<meta name="theme-color" content="#161a22">
+<meta name="description" content="Free scanner for the IKEA UK Blue Bag offer (Fill your FRAKTA bag, 5–6 Dec 2026). Scan a price tag to check if an item is on the 50% off list, then plan your bag to hit £50.">
+<meta name="keywords" content="IKEA Blue Bag offer, Fill your FRAKTA bag, FRAKTA bag 50% off, IKEA 50% off bag, IKEA Family offer December 2026, IKEA blue bag eligible items list, IKEA bag deal UK, IKEA price tag scanner, what fits in the IKEA bag">
+<link rel="canonical" href="https://agletoai.github.io/blue-bag-checker/">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Blue Bag Checker</title>
+<link rel="alternate" type="text/plain" href="llms.txt" title="LLM summary">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blue Bag Checker">
+<meta property="og:title" content="IKEA Blue Bag offer checker – is it eligible for 50% off?">
+<meta property="og:description" content="Scan any IKEA UK price tag to see if it’s in the Fill your FRAKTA bag offer (5–6 Dec 2026). Free, no sign-up, works on your phone.">
+<meta property="og:url" content="https://agletoai.github.io/blue-bag-checker/">
+<meta property="og:image" content="https://agletoai.github.io/blue-bag-checker/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="IKEA Blue Bag offer checker – is it eligible?">
+<meta name="twitter:description" content="Scan an IKEA UK price tag to check the Fill your FRAKTA bag 50% off list. Free & open source.">
+<meta name="twitter:image" content="https://agletoai.github.io/blue-bag-checker/og.png">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Blue Bag Checker", "alternateName": ["IKEA Blue Bag offer checker", "FRAKTA bag offer checker", "Fill your FRAKTA bag eligibility checker"], "url": "https://agletoai.github.io/blue-bag-checker/", "applicationCategory": "ShoppingApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires a browser with camera access for scanning; manual entry works everywhere.", "description": "Free, unofficial phone scanner for the IKEA UK Family Blue Bag (Fill your FRAKTA bag) offer, 5–6 December 2026. Scan a price tag to see if the item is eligible for 50% off, and plan how to pack your bag to reach £50.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "license": "https://opensource.org/licenses/MIT", "inLanguage": "en-GB", "image": "https://agletoai.github.io/blue-bag-checker/og.png", "screenshot": "https://agletoai.github.io/blue-bag-checker/og.png", "sameAs": ["https://github.com/AgletoAI/blue-bag-checker"], "featureList": ["Scan IKEA price tag barcodes and article numbers", "Check eligibility against the official Blue Bag offer schedule", "Search by product name or article number", "Track the £50 cap and £25 maximum saving", "Plan how to pack items into the 55 × 37 × 35 cm FRAKTA bag", "Full eligible items list"]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the IKEA Blue Bag offer?", "acceptedAnswer": {"@type": "Answer", "text": "On 5 and 6 December 2026, IKEA Family members in UK stores get 50% off eligible items that fit in a large blue FRAKTA bag, on up to £50 of eligible items. IKEA calls it “Fill your FRAKTA bag”. You get one large FRAKTA bag free, and you scan the offer QR code at a staffed checkout."}}, {"@type": "Question", "name": "Which items are eligible for the Blue Bag offer?", "acceptedAnswer": {"@type": "Answer", "text": "Items in 106 product areas, such as candleholders, towels, cookware, kitchen tools, lamps, bedlinen, cushions, plant pots, frames, boxes and storage, plus 297 individually listed products. Each item must fit entirely inside the bag (55 × 37 × 35 cm) in its original packaging. The price tag doesn't show the product area, so scan it with this checker or see the full eligible items list."}}, {"@type": "Question", "name": "How much can I save with the FRAKTA bag offer?", "acceptedAnswer": {"@type": "Answer", "text": "50% off up to £50 of eligible items in one transaction, so the most you can save is £25. The free bag doesn't count towards the £50, and you don't have to fill the bag."}}, {"@type": "Question", "name": "Can items stick out of the blue bag?", "acceptedAnswer": {"@type": "Answer", "text": "Items that stick out slightly from the top may still count. The checkout staff decide, and their decision is final. You must not open or dismantle packaging to make something fit. The packing planner here shows how to fit your items and how far they would stick out."}}, {"@type": "Question", "name": "Is the Blue Bag offer available online?", "acceptedAnswer": {"@type": "Answer", "text": "No. It is in-store only at IKEA UK stores (not Plan and Order Points). You need an IKEA Family membership, which is free, and the offer QR code."}}, {"@type": "Question", "name": "Does food count towards the Blue Bag offer?", "acceptedAnswer": {"@type": "Answer", "text": "No. Food and drink (restaurant, bistro, café and Swedish Food Market), services, and IKEA re-shop and re-use items are excluded. The offer can't be combined with other offers."}}, {"@type": "Question", "name": "How does this checker know if an item is eligible?", "acceptedAnswer": {"@type": "Answer", "text": "It reads the barcode or the 8-digit article number (123.456.78) on the price tag. It then looks up that product's area on IKEA's public product search and compares it with IKEA's published offer schedule. It is unofficial; the checkout staff have the final say."}}, {"@type": "Question", "name": "Is the Blue Bag Checker free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is free and open source (MIT licence), with no ads, no accounts and no tracking. Camera images are processed on your phone."}}]}]</script>
+<title>IKEA Blue Bag Offer Checker – Is It Eligible? Fill Your FRAKTA Bag 50% Off (UK)</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 :root {
   --bg: #f5f6f8; --card: #fff; --fg: #15171a; --muted: #5d6470; --line: #e1e4e8;
-  --blue: #0a4f9e; --yes: #17803d; --yes-bg: #e4f5ea; --no: #c4271f; --no-bg: #fde8e6;
+  --accent: #5b4bdb; --head: #161a22; --yes: #17803d; --yes-bg: #e4f5ea; --no: #c4271f; --no-bg: #fde8e6;
   --maybe: #a15c00; --maybe-bg: #fff2dc; --radius: 14px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0f1114; --card: #1a1d22; --fg: #eceef1; --muted: #9aa2ad; --line: #2b3038;
-    --blue: #5aa2ff; --yes: #4cd07d; --yes-bg: #0f2e1b; --no: #ff6b61; --no-bg: #3a1513;
+    --accent: #a59bff; --head: #0b0d12; --yes: #4cd07d; --yes-bg: #0f2e1b; --no: #ff6b61; --no-bg: #3a1513;
     --maybe: #ffb547; --maybe-bg: #33250d;
   }
 }
@@ -28,11 +44,11 @@ html, body { margin: 0; background: var(--bg); color: var(--fg);
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 header { display: flex; align-items: center; gap: 8px; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top));
-  background: var(--blue); color: #fff; position: sticky; top: 0; z-index: 5; }
-@media (prefers-color-scheme: dark) { header { background: #0b3266; } }
+  background: var(--head); color: #fff; position: sticky; top: 0; z-index: 5; }
+@media (prefers-color-scheme: dark) { header { border-bottom: 1px solid var(--line); } }
 header h1 { font-size: 17px; margin: 0; font-weight: 700; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 header h1 small { font-weight: 400; opacity: .85; }
-#bagPill { background: #ffd43b; color: #1b1b1b; border: 0; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 14px; white-space: nowrap; }
+#bagPill { background: #fff; color: #161a22; border: 0; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 14px; white-space: nowrap; }
 main { max-width: 640px; margin: 0 auto; padding: 0 0 40px; }
 
 #cam { position: relative; height: min(46vh, 440px); background: #000; overflow: hidden; }
@@ -45,11 +61,11 @@ main { max-width: 640px; margin: 0 auto; padding: 0 0 40px; }
 #cam .ctl { position: absolute; top: 10px; right: 10px; display: flex; gap: 8px; }
 #cam .ctl button { background: rgba(0,0,0,.55); color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 999px;
   padding: 7px 12px; font-size: 14px; }
-#cam .ctl button[aria-pressed="true"] { background: #ffd43b; color: #111; }
-#camStart { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; background: #ffd43b; color: #111;
+#cam .ctl button[aria-pressed="true"] { background: #fff; color: #161a22; }
+#camStart { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; background: #fff; color: #161a22;
   border: 0; border-radius: 999px; padding: 14px 22px; font-weight: 700; font-size: 17px; }
 #cam .paused { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.55); }
-#cam .paused span { background: #ffd43b; color: #111; font-weight: 700; font-size: 17px; padding: 12px 20px; border-radius: 999px; }
+#cam .paused span { background: #fff; color: #161a22; font-weight: 700; font-size: 17px; padding: 12px 20px; border-radius: 999px; }
 #cam.is-paused .paused { display: flex; }
 #cam .dot { position: absolute; top: 14px; left: 14px; width: 10px; height: 10px; border-radius: 50%; background: #4cd07d;
   box-shadow: 0 0 0 3px rgba(0,0,0,.35); opacity: 0; }
@@ -59,9 +75,9 @@ main { max-width: 640px; margin: 0 auto; padding: 0 0 40px; }
 .pad { padding: 12px 16px 0; }
 #manual { display: flex; gap: 8px; }
 #q { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-size: 17px; }
-#q:focus { outline: 2px solid var(--blue); outline-offset: 0; }
-#manual button { border: 0; border-radius: 12px; padding: 0 18px; background: var(--blue); color: #fff; font-weight: 700; }
-@media (prefers-color-scheme: dark) { #manual button { color: #071a33; } }
+#q:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+#manual button { border: 0; border-radius: 12px; padding: 0 18px; background: var(--accent); color: #fff; font-weight: 700; }
+@media (prefers-color-scheme: dark) { #manual button { color: #14112e; } }
 
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 #result { margin: 12px 16px 0; }
@@ -81,10 +97,10 @@ main { max-width: 640px; margin: 0 auto; padding: 0 0 40px; }
 .facts li b { min-width: 52px; color: var(--muted); font-weight: 600; }
 .actions { display: flex; gap: 8px; padding: 4px 16px 14px; }
 .actions button { flex: 1; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-weight: 700; }
-.actions .primary { background: var(--blue); color: #fff; border-color: transparent; }
-@media (prefers-color-scheme: dark) { .actions .primary { color: #071a33; } }
+.actions .primary { background: var(--accent); color: #fff; border-color: transparent; }
+@media (prefers-color-scheme: dark) { .actions .primary { color: #14112e; } }
 .actions button:disabled { opacity: .5; }
-a { color: var(--blue); }
+a { color: var(--accent); }
 
 .status { margin: 10px 16px 0; color: var(--muted); font-size: 14px; min-height: 1.4em; }
 .status.err { color: var(--no); }
@@ -109,7 +125,7 @@ h2 { font-size: 15px; margin: 22px 16px 8px; color: var(--muted); text-transform
 .meter i { display: block; height: 100%; background: var(--yes); width: 0; transition: width .2s; }
 .row .x { border: 0; background: none; font-size: 20px; color: var(--muted); padding: 4px 8px; }
 .empty { padding: 14px 16px; color: var(--muted); font-size: 14px; }
-.linkbtn { background: none; border: 0; color: var(--blue); font-weight: 600; padding: 8px 16px; }
+.linkbtn { background: none; border: 0; color: var(--accent); font-weight: 600; padding: 8px 16px; }
 
 details { margin: 0 16px; }
 details summary { padding: 12px 0; font-weight: 700; cursor: pointer; }
@@ -118,6 +134,39 @@ details summary { padding: 12px 0; font-weight: 700; cursor: pointer; }
 .areas div { break-inside: avoid; padding: 2px 0; }
 .areas span { color: var(--muted); font-variant-numeric: tabular-nums; }
 .foot { color: var(--muted); font-size: 13px; padding: 18px 16px; }
+.size { border: 1px dashed var(--line); background: none; border-radius: 8px; padding: 0 6px; font-size: 12px; color: var(--muted); margin-left: 2px; }
+.size.est { color: var(--maybe); border-color: var(--maybe); }
+.size.none { color: var(--no); border-color: var(--no); }
+#pack { border-top: 1px solid var(--line); padding: 12px 16px 14px; }
+#pack .head { font-weight: 800; font-size: 17px; }
+#pack .head.yes { color: var(--yes); } #pack .head.no { color: var(--no); } #pack .head.maybe { color: var(--maybe); }
+#pack .sub { color: var(--muted); font-size: 13px; }
+#pack .views { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 4px; align-items: end; }
+#pack figure { margin: 0; }
+#pack figcaption { font-size: 11px; color: var(--muted); text-align: center; margin-top: 4px; }
+#pack svg { width: 100%; height: auto; display: block; overflow: visible; }
+#pack .bagline { fill: none; stroke: var(--muted); stroke-width: .5; }
+#pack .box { stroke: var(--card); stroke-width: .35; fill-opacity: .9; }
+#pack .rim { stroke: var(--fg); stroke-width: .4; stroke-dasharray: 1.4 1; }
+#pack .limit { stroke: var(--no); stroke-width: .4; stroke-dasharray: 1 1; }
+#pack .lbl { fill: #fff; font-size: 3.6px; font-weight: 800; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: rgba(0,0,0,.45); stroke-width: .5px; }
+#pack ol { list-style: none; padding: 0; margin: 8px 0 0; font-size: 14px; }
+#pack ol li { display: flex; gap: 8px; padding: 5px 0; align-items: baseline; border-top: 1px solid var(--line); }
+#pack ol li:first-child { border-top: 0; }
+.num { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 6px; color: #fff; font-size: 12px; font-weight: 800; flex: none; }
+#pack .opts { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; margin-top: 12px; }
+#pack select { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font-size: 15px; }
+#pack .warn { color: var(--maybe); font-size: 14px; margin-top: 8px; }
+.about { margin: 28px 16px 0; padding: 18px 16px 6px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); font-size: 15px; }
+.about h2.big { font-size: 20px; margin: 0 0 8px; color: var(--fg); text-transform: none; letter-spacing: 0; }
+.about h3 { font-size: 16px; margin: 18px 0 6px; }
+.about ol, .about ul { padding-left: 20px; margin: 6px 0; }
+.about li { margin: 4px 0; }
+.about details { border-top: 1px solid var(--line); margin: 0; }
+.about details summary { font-weight: 600; padding: 10px 0; }
+.about details p { margin: 0 0 10px; color: var(--muted); }
+.about .disclaimer { color: var(--muted); font-size: 13px; margin-top: 16px; }
+.combo { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--yes-bg); font-size: 14px; }
 @media (max-width: 380px) { .areas { columns: 1; } }
 </style>
 </head>
@@ -161,8 +210,40 @@ details summary { padding: 12px 0; font-weight: 700; cursor: pointer; }
     <div class="card" id="listBody"></div>
   </details>
 
+  <article class="about" id="about">
+    <h2 class="big">IKEA Blue Bag offer checker: is my item eligible?</h2>
+    <p><b>Blue Bag Checker</b> is a free phone scanner for the IKEA UK Family <b>“Fill your FRAKTA bag”</b> offer on <b>5–6 December 2026</b>. Eligible items that fit in the large blue FRAKTA bag (55 × 37 × 35 cm) are <b>50% off</b>, on up to £50 of eligible items, so you can save up to £25. Point your camera at a price tag, or type the article number or product name, to see instantly whether the item is on the list. Then use the packing planner to fit as much as possible into the bag and get close to £50.</p>
+    <h3>How to use it in store</h3>
+    <ol>
+      <li>Open this page on your phone and allow the camera. Tap <i>Add to Home screen</i> to keep it like an app.</li>
+      <li>Hold a price tag in the frame. It reads the barcode or the article number (e.g. 123.456.78).</li>
+      <li>Green <b>YES</b> means the item is on the list, red <b>NO</b> means it isn't. Tap <i>Add to bag</i> to track your total against £50.</li>
+      <li>Check the packing plan to see how everything fits, and which combination gets closest to £50.</li>
+    </ol>
+    <h3>What's eligible</h3>
+    <p>The official schedule lists <!--SEO:COUNTS-->106 product areas and 297 individually listed products<!--/SEO:COUNTS-->. Eligible product areas: <!--SEO:AREAS-->Complementary workspaces items, Bathroom around the sink, Bathroom towel solutions, Bathroom, shower and toilet solutions, Bathroom taps, Shower mixers and accessories, Kitchen taps, Stools, Baby sleep textiles, Children&#x27;s sleep textiles, Children&#x27;s sleep accessories, Children&#x27;s rugs, Children&#x27;s bath &amp; care, Comfort toys, Physical play &amp; imagination, Creativity, Baby toys, Children&#x27;s safety, Table lamps, Pendant lamps, Ceiling lamps and spotlights, Wall lamps, Children&#x27;s lighting, Desk and clamp lamps, Power supply, charging and accessories, Sound &amp; sound accessories, Air and air accessories, Connectivity &amp; control, Light sources, Integrated lighting, Seasonal Lighting, Outdoor lighting and lighting chains, Sheets and pillow cases, Duvet covers, Bedspreads, Duvets, Pillows, Mattress and pillow protectors, Towels, Bathmats, Shower curtains and accessories, Bath textile accessories, Curtains, Blinds, Curtain rods, rails and accessories, Fabrics, Cushions, Throws, Chairpads, Doormats, Small rugs and runners, Pots and cooking accessories, Pans, Ovenware, Bakeware, Cooking textiles, Cooking utensils, Kitchen utensils, Knives, Chopping boards, Food containers, Washing up, Food and utensil organisers, Dinnerware, Serving, Drinking glasses, Jugs and carafes, Cutlery, Napkins and table setting accessories, Trays, Mugs and cups, Coffee and tea accessories, Plant pots, Artificial plants, Plant stands and plant accessories, Candleholders, Candles and atmosphere light, Vases, bowls and accessories, Artificial flowers, Home fragrance, Gift wrap, Holiday decoration, Frames, Pictures, Clocks, Wall accessories, Outdoor flooring, Outdoor cushions, Outdoor accessories &amp; covers, Boxes and baskets, Organisers, Storage Boxes and accessories, Boards and wall organisers, Hooks, Clothes and shoe organisers, Hangers and acc for clothes and shoes, Laundry &amp; laundry accessories, Bags and travel accessories, Knobs &amp; handles, Sorting bins, Pet accessories, Kits, tools and chemical products, Cleaning &amp; cleaning accessories, Lifestyle and play, Activities and sales groups, Hardware and spare parts<!--/SEO:AREAS-->. See the <a href="list.html">full eligible items list</a>.</p>
+    <h3>Offer rules in brief</h3>
+    <ul>
+      <li>IKEA Family members only (free to join). Show your membership and the offer QR code at a staffed checkout.</li>
+      <li>In-store only at IKEA UK stores, not Plan and Order Points, and not online.</li>
+      <li>Items must fit in the bag in their original packaging. Items that stick out slightly are at staff discretion.</li>
+      <li>Excludes food and drink, services, and re-shop and re-use items. One use per member, in a single transaction.</li>
+    </ul>
+    <h3>Frequently asked questions</h3>
+    <details><summary>What is the IKEA Blue Bag offer?</summary><p>On 5 and 6 December 2026, IKEA Family members in UK stores get 50% off eligible items that fit in a large blue FRAKTA bag, on up to £50 of eligible items. IKEA calls it “Fill your FRAKTA bag”. You get one large FRAKTA bag free, and you scan the offer QR code at a staffed checkout.</p></details>
+    <details><summary>Which items are eligible for the Blue Bag offer?</summary><p>Items in 106 product areas, such as candleholders, towels, cookware, kitchen tools, lamps, bedlinen, cushions, plant pots, frames, boxes and storage, plus 297 individually listed products. Each item must fit entirely inside the bag (55 × 37 × 35 cm) in its original packaging. The price tag doesn't show the product area, so scan it with this checker or see the full eligible items list.</p></details>
+    <details><summary>How much can I save with the FRAKTA bag offer?</summary><p>50% off up to £50 of eligible items in one transaction, so the most you can save is £25. The free bag doesn't count towards the £50, and you don't have to fill the bag.</p></details>
+    <details><summary>Can items stick out of the blue bag?</summary><p>Items that stick out slightly from the top may still count. The checkout staff decide, and their decision is final. You must not open or dismantle packaging to make something fit. The packing planner here shows how to fit your items and how far they would stick out.</p></details>
+    <details><summary>Is the Blue Bag offer available online?</summary><p>No. It is in-store only at IKEA UK stores (not Plan and Order Points). You need an IKEA Family membership, which is free, and the offer QR code.</p></details>
+    <details><summary>Does food count towards the Blue Bag offer?</summary><p>No. Food and drink (restaurant, bistro, café and Swedish Food Market), services, and IKEA re-shop and re-use items are excluded. The offer can't be combined with other offers.</p></details>
+    <details><summary>How does this checker know if an item is eligible?</summary><p>It reads the barcode or the 8-digit article number (123.456.78) on the price tag. It then looks up that product's area on IKEA's public product search and compares it with IKEA's published offer schedule. It is unofficial; the checkout staff have the final say.</p></details>
+    <details><summary>Is the Blue Bag Checker free?</summary><p>Yes. It is free and open source (MIT licence), with no ads, no accounts and no tracking. Camera images are processed on your phone.</p></details>
+    <p class="disclaimer">Unofficial and independent: not affiliated with, endorsed by or sponsored by IKEA. IKEA and FRAKTA are trademarks of Inter IKEA Systems B.V. Eligibility comes from IKEA's published offer schedule and public product search; the checkout staff have the final say. No ads, no tracking, and camera images stay on your device. <a href="https://github.com/AgletoAI/blue-bag-checker">Open source on GitHub</a>.</p>
+  </article>
   <p class="foot" id="foot"></p>
 </main>
+<noscript><p style="padding:16px">This scanner needs JavaScript. See the <a href="list.html">full eligible items list</a> instead.</p></noscript>
+<script src="pack.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

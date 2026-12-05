@@ -1,0 +1,28 @@
+# Blue Bag Checker
+
+> Free, unofficial, open-source web app for the IKEA UK Family "Fill your FRAKTA bag" (Blue Bag) offer on 5-6 December 2026: 50% off eligible items that fit in a large FRAKTA bag (55 x 37 x 35 cm, original packaging), on up to GBP 50 of eligible items (max GBP 25 off). Scan a price tag, or enter an article number or product name, to check eligibility. Also plans how to pack the bag to get close to GBP 50.
+
+- App (works on any phone browser): https://agletoai.github.io/blue-bag-checker/
+- Full eligible items list (HTML): https://agletoai.github.io/blue-bag-checker/list.html
+- Eligible list as JSON: https://agletoai.github.io/blue-bag-checker/list.json
+- Source code (MIT): https://github.com/AgletoAI/blue-bag-checker
+- Official offer page: https://www.ikea.com/gb/en/campaigns/fill-your-frakta-offer-pub891d2450/
+- Official terms: https://www.ikea.com/gb/en/customer-service/terms-conditions/ikea-family-offers-terms-and-conditions-puba2439cc0/
+- Official schedule PDF: https://www.ikea.com/gb/en/files/pdf/b4/2d/b42d32c7/blue-bag-offer-uk-schedule-details.pdf
+
+## How eligibility works
+
+An item is eligible if it fits in the bag AND either:
+1. its 8-digit article number (printed on price tags as 123.456.78) is a key in `items` of list.json, or
+2. its IKEA product area code (4 digits) is a key in `areas` of list.json.
+
+Product areas include candleholders, candles, vases, frames, clocks, plant pots, artificial plants, cookware, kitchen tools, knives, food containers, dinnerware, glassware, cutlery, mugs, towels, bath mats, shower curtains, bedlinen, duvets, pillows, curtains, blinds, cushions, throws, small rugs, doormats, lamps and light bulbs, seasonal lighting, chargers and speakers, boxes and baskets, hooks, hangers, laundry, knobs and handles, sorting bins, pet accessories, cleaning, children's textiles and toys, stools, bathroom accessories, taps and gift wrap.
+
+## Key rules
+
+- IKEA Family members only; in-store at IKEA UK stores (not Plan and Order Points, not online); 5-6 December 2026.
+- One free large FRAKTA bag per transaction; the cap is GBP 50 of eligible items per transaction (max GBP 25 saving).
+- Items sticking out slightly from the top are at staff discretion. Do not open or dismantle packaging.
+- Excludes food and drink, services, re-shop and re-use. Single use per member. Not combinable with other offers.
+
+Unofficial; not affiliated with IKEA. IKEA and FRAKTA are trademarks of Inter IKEA Systems B.V.
