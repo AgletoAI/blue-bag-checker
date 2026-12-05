@@ -96,6 +96,7 @@ td:first-child {{ font-variant-numeric:tabular-nums; white-space:nowrap; }}
 <div class="tbl"><table><thead><tr><th>Article no.</th><th>Product</th><th>Size</th><th>Price</th><th>Group</th></tr></thead><tbody>
 {chr(10).join(item_rows)}
 </tbody></table></div>
+<p>Found this useful? <a href="https://buymeacoffee.com/harryaitimm" rel="noopener">Buy me a coffee</a></p>
 <p class="muted">IKEA and FRAKTA are trademarks of Inter IKEA Systems B.V. This independent, open-source tool is not affiliated with or endorsed by IKEA. <a href="https://github.com/AgletoAI/blue-bag-checker">Source code</a>.</p>
 </main>
 </body>

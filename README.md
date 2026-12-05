@@ -59,6 +59,10 @@ it automatically when present.
     python3 tools/build_list.py schedule.txt list.json
     python3 tools/build_seo.py   # regenerates list.html, sitemap.xml and the index.html area list
 
+## Support
+
+Free with no ads. If it saved you some money, you can [buy me a coffee](https://buymeacoffee.com/harryaitimm).
+
 ## License
 
 MIT
